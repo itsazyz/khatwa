@@ -14,7 +14,7 @@
   --s0:var(--pen);--s1:var(--red);--s2:light-dark(#7d5200,#edc25a);--s3:light-dark(#6d2c93,#d6a6f2);
   --bind:clamp(20px,4vw,46px);--ring:58% 42% 51% 49%/48% 57% 43% 52%;--hand:255px 14px 225px 14px/14px 225px 14px 255px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-c="325"]{--stock:var(--blue)}body[data-c="429"]{--stock:var(--green)}body[data-c=gen]{--stock:var(--yellow)}
+:root:has(body[data-c="325"]){--stock:var(--blue)}:root:has(body[data-c="429"]){--stock:var(--green)}:root:has(body[data-c=gen]){--stock:var(--yellow)}
 
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;scrollbar-color:var(--ink) var(--stock);background:var(--stock)}
 ::selection{background:var(--pen);color:var(--sheet)}
