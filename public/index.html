@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>خطوة</title>
+<meta name="description" content="مسائل الهندسة الصناعية محلولة قدامك خطوة خطوة على سبورة متحركة: إحصاء هندسي، تخطيط صيانة، جودة، مخزون، واقتصاد هندسي."><meta property="og:title" content="خطوة"><meta property="og:description" content="اختر القانون، اكتب أرقامك، وشوف الحل ينكتب قدامك خطوة خطوة."><meta name="theme-color" content="#2138c9"><link rel="icon" href="icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top"><a href="#home" class="logo"><svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><path d="M2 26h12v-8h12v-8h12V2" fill="none" stroke="currentColor" stroke-width="4"/></svg>خطوة</a><nav><a href="#laws">القوانين</a><a href="#lessons">دروسي</a><a href="#new" class="b">سؤال جديد</a></nav></header>
+
+<main id="home" class="v">
+  <section class="hero"><div class="in">
+    <div class="lead"><h1>صوّر السؤال، ونحلّه قدامك خطوة خطوة</h1><p>ارفع السؤال ومعه المثال المحلول من كتابك. نحل بنفس طريقة الكتاب، ونوضح كل رقم من وين جا.</p></div>
+    <div id="noai"><label class="fl" for="nq">وش القانون اللي تبيه؟</label><input id="nq" type="search" placeholder="مثلاً: اختبار t، MTBF، EOQ"><button type="button" class="go2" id="ngo">ابحث في القوانين</button><p>أو ابدأ بواحد من هذي:</p><div class="row" id="npop"></div></div>
+    <form id="compose">
+      <div class="slots"><label class="slot" id="slotQ" tabindex="-1"><input type="file" id="fQ" accept="image/jpeg,image/png,image/webp" multiple><b>صورة السؤال</b><span>اضغط أو اسحب الصورة هنا</span></label><label class="slot" id="slotX"><input type="file" id="fX" accept="image/jpeg,image/png,image/webp" multiple><b>المثال المحلول</b><span>اختياري، لكنه يضبط الطريقة</span></label></div>
+      <div id="thumbs"></div>
+      <label class="fl" for="qtext">أو اكتب السؤال، أو أضف ملاحظة</label><textarea id="qtext" rows="2" placeholder="مثلاً: حل الفقرة b فقط"></textarea>
+      <label class="ck" for="eco"><input type="checkbox" id="eco"><span><b>وضع التوفير</b>: نموذج أخف للأسئلة السهلة</span></label>
+      <button id="readBtn" class="go2">اقرأ السؤال</button><p id="homeMsg" class="msg" role="status"></p>
+    </form></div></section>
+  <section class="lawband"><div class="in"><div><h2>مكتبة القوانين</h2><p><b id="nLaws"></b> قانون لمادتي ISE 325 وISE 429 والقوانين العامة. تختار القانون، تكتب أرقامك، ويطلع الشرح كامل بدون استهلاك Claude.</p></div><a class="go3" href="#laws">افتح المكتبة</a></div></section>
+  <section class="show"><div class="in"><h2>كذا يكون الشرح</h2><p>أمثلة جاهزة، اختر واحد وشغّله.</p><div id="demoTabs" class="tabs"></div><div id="demoBoard"></div><div class="row"><button id="full" class="q2">افتح الدرس كامل</button></div></div></section>
+  <section class="show alt"><div class="in"><h2 id="lessons">دروسي</h2><div id="saved"></div></div></section>
+</main>
+
+<main id="laws" class="v" hidden><div class="in"><h1>مكتبة القوانين</h1><label class="fl" for="lawQ">ابحث بالعربي أو الإنجليزي</label><input id="lawQ" type="search" placeholder="مثلاً: انحدار، MTBF، sample size"><div id="lawTabs" class="tabs"></div><div id="lawList"></div></div></main>
+<main id="lawform" class="v" hidden><div class="in nar" id="lfBody"></div></main>
+
+<main id="wait" class="v" hidden><div class="in nar"><h1 id="wT"></h1><p id="wP"></p><div class="load"><i></i></div><ol id="wL"></ol><button id="stopBtn" class="q2">إيقاف</button></div></main>
+
+<main id="confirm" class="v" hidden><div class="in nar"><h1>تأكد إني قريت صح</h1><p>أي رقم غلط هنا يخرب الحل كله. قارنه بكتابك وعدّل اللي يحتاج.</p><div id="cBody"></div></div></main>
+
+<main id="lesson" class="v" hidden><div class="in"><div class="lh"><div><h1 id="lT"></h1><p id="lS"></p></div><button id="saveBtn" class="q2">احفظ الدرس</button></div><div id="trust"></div><div class="two"><div id="board"></div><aside><h2>الخطوات</h2><ol id="steps"></ol></aside></div>
+  <div class="tabs" id="toolTabs"><button data-p="ask" class="on">ما فهمت خطوة</button><button data-p="nums">غيّر الأرقام</button><button data-p="quiz">اختبر نفسك</button><button data-p="find">شروحات ثانية</button></div><section id="panel"></section></div></main>
+
+<dialog id="crop"><h2>قص الصورة على السؤال فقط</h2><p>كل ما كانت الصورة أقرب، كانت القراءة أدق.</p><div id="cropBox"><canvas id="cropC"></canvas></div><div class="row"><button id="cropOk" class="go2">تم</button><button id="cropRot" class="q2">لف الصورة</button><button id="cropAll" class="q2">الصورة كاملة</button></div></dialog>
+<footer>الأرقام تُحسب بالكود. اختيار القانون من الذكاء الاصطناعي، فقارن الطريقة بكتابك قبل الاختبار.</footer>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="web.js"></script><script src="engine.js"></script><script src="compile.js"></script><script src="demos.js"></script><script src="lib.js"></script><script src="lib325.js"></script><script src="lib429.js"></script><script src="libgen.js"></script><script src="prompts.js"></script><script src="player.js"></script><script src="app.js"></script><script src="laws.js"></script><script src="web2.js"></script><script>start();</script>
+</body></html>
