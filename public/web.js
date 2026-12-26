@@ -1,4 +1,4 @@
-/* خارج Claude: الذكاء الاصطناعي يشتغل فقط إذا فعّل صاحب الموقع /api/ai بمفتاحه ورمز دخول. */
+/* خارج Claude: الذكاء الاصطناعي يشتغل فقط إذا كانت /api/ai جاهزة، وبرمز دخول. */
 if (!window.claude) {
   const KEY = 'khatwa.code', err = (code, message) => ({ code, message });
   const b64 = b => new Promise((ok, no) => { const r = new FileReader; r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
@@ -8,10 +8,10 @@ if (!window.claude) {
     const images = await Promise.all([].concat(o.images || []).map(small)); let res, text = '';
     try {
       res = await fetch('/api/ai', { method: 'POST', signal: o.signal, headers: { 'content-type': 'application/json', 'x-code': encodeURIComponent(code) }, body: JSON.stringify({ prompt, images, tier: o.modelTier }) });
-      if (res.status === 401) { try { localStorage.removeItem(KEY); } catch {} throw err('bad_code'); } if (res.status === 429) throw err('rate_limited'); if (!res.ok) throw err('upstream_error');
+      if (res.status === 401) { try { localStorage.removeItem(KEY); } catch {} throw err('bad_code'); } if (res.status === 429) throw err('rate_limited'); if (res.status === 402) throw err('no_credit'); if (!res.ok) throw err('upstream_error');
       try { localStorage.setItem(KEY, code); } catch {}
       const rd = res.body.getReader(), td = new TextDecoder; let buf = '', done = false;
-      for (;;) { const x = await rd.read(); if (x.done) break; buf += td.decode(x.value, { stream: true }); const L = buf.split('\n'); buf = L.pop(); for (const l of L) { if (!l.startsWith('data:')) continue; const e = JSON.parse(l.slice(5)); if (e.type === 'error') throw err('upstream_error'); if (e.type === 'message_stop') done = true; if (e.delta?.stop_reason === 'max_tokens') throw err('invalid_json'); if (e.delta?.text) { text += e.delta.text; o.onText?.({ text, delta: e.delta.text }); } } }
+      for (;;) { const x = await rd.read(); if (x.done) break; buf += td.decode(x.value, { stream: true }); const L = buf.split('\n'); buf = L.pop(); for (const l of L) { if (!l.startsWith('data:')) continue; const e = JSON.parse(l.slice(5)); if (e.end === 'length') throw err('invalid_json'); if (e.end === 'refused') throw err('refused'); if (e.end === 'error') throw err('upstream_error'); if (e.end) done = true; if (e.t) { text += e.t; o.onText?.({ text, delta: e.t }); } } }
       if (!done) throw err('upstream_error'); if (!text.trim()) throw err('empty_completion');
       return { text, truncated: false };
     } catch (e) { throw e?.name === 'AbortError' ? err('cancelled') : e?.code && typeof e.code === 'string' ? e : err('upstream_error'); }
