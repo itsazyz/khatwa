@@ -19,7 +19,8 @@ if (!window.claude) {
   sample.limits = async () => ({ maxPromptBytes: 262144, images: { maxCount: 8 } });
   sample.json = async (p, o) => { const { text } = await sample(p + '\n\nReply with the JSON value only.', o), t = text.replace(/^[\s\S]*?```(?:json)?\s*\n([\s\S]*?)```[\s\S]*$/, '$1'), a = t.search(/[{[]/), z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')); try { return JSON.parse(t.slice(a, z + 1)); } catch { throw { code: 'invalid_json', text }; } };
   const on = fetch('/api/ai').then(r => r.json()).then(j => j.ready === true).catch(() => false);
-  on.then(y => { if (!y) document.body.classList.add('noai'); });
+  let was = null; try { was = localStorage.getItem('khatwa.ai'); } catch {} document.body.classList.toggle('noai', was !== '1');
+  on.then(y => { document.body.classList.toggle('noai', !y); try { localStorage.setItem('khatwa.ai', y ? '1' : '0'); } catch {} });
   window.claude = { use: async n => n === 'sample' && await on ? sample : null };
   window.WEB_AI = on;
 }
