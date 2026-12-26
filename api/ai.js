@@ -7,13 +7,18 @@ const list = (v, d) => (v ? v.split(',').map(s => s.trim()).filter(Boolean) : d)
 // نجرب بالترتيب: Claude يحتاج رصيد مدفوع، والباقي ضمن الرصيد المجاني الشهري
 const STRONG = list(E.AI_MODELS_STRONG, ['anthropic/claude-sonnet-5.6', 'openai/gpt-5.1-thinking', 'openai/gpt-5-mini']);
 const LIGHT = list(E.AI_MODELS_LIGHT, ['anthropic/claude-sonnet-5.6', 'openai/gpt-5-mini', 'google/gemini-2.5-flash']);
+const MODEL = E.AI_MODEL || 'claude-sonnet-5-6';
 const same = (a, b) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 const hits = new Map(), blocked = new Map(); let avail = { at: 0, ok: false };
 const token = req => req.headers['x-vercel-oidc-token'] || E.VERCEL_OIDC_TOKEN || '';
 
 async function ready(req) {
   if (!E.KHATWA_CODE || E.KHATWA_CODE.length < 8) return false;
-  if (E.ANTHROPIC_API_KEY) return true;
+  if (E.ANTHROPIC_API_KEY) {
+    if (Date.now() - avail.at < (avail.ok ? 300000 : 20000)) return avail.ok;
+    try { const r = await fetch(`${AN}/v1/models/${MODEL}`, { headers: { 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, signal: AbortSignal.timeout(8000) }); avail = { at: Date.now(), ok: r.ok, why: r.status }; } catch { avail = { at: Date.now(), ok: false, why: 0 }; }
+    return avail.ok;
+  }
   const t = token(req); if (!t) return false;
   if (Date.now() - avail.at < (avail.ok ? 300000 : 20000)) return avail.ok;
   try { const r = await fetch(GW + '/v1/models?include_availability', { headers: { Authorization: `Bearer ${t}` }, signal: AbortSignal.timeout(8000) }), j = await r.json(); avail = { at: Date.now(), ok: j.request_context_availability?.http?.status === 'available' }; } catch { avail = { at: Date.now(), ok: false }; }
@@ -23,7 +28,7 @@ async function* sse(body) { const td = new TextDecoder; let buf = ''; for await 
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
-  if (req.method === 'GET') return res.status(200).json({ ready: await ready(req) });
+  if (req.method === 'GET') return res.status(200).json({ ready: await ready(req), key: !!E.ANTHROPIC_API_KEY, why: avail.why });
   if (req.method !== 'POST') return res.status(405).end();
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0], now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 60000); h.push(now); if (hits.size > 5000) hits.clear(); hits.set(ip, h);
   if (h.length > 10) return res.status(429).end();
@@ -37,7 +42,7 @@ export default async function handler(req, res) {
   try {
     let up, last = 502;
     if (direct) {
-      up = await fetch(AN + '/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: tier === 'complex' ? E.AI_MODEL_STRONG || 'claude-opus-5-6' : E.AI_MODEL || 'claude-sonnet-5-6', max_tokens: 32000, stream: true, messages: [{ role: 'user', content: [...images.map(data => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text: prompt }] }] }) });
+      up = await fetch(AN + '/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: tier === 'complex' ? E.AI_MODEL_STRONG || MODEL : MODEL, max_tokens: 32000, stream: true, messages: [{ role: 'user', content: [...images.map(data => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text: prompt }] }] }) });
       if (!up.ok) { console.error('anthropic', up.status, (await up.text()).slice(0, 300)); return res.status([402, 429].includes(up.status) ? up.status : 502).end(); }
     } else {
       const all = strong ? STRONG : LIGHT, models = all.filter(m => !(blocked.get(m) > now)); up = null;
