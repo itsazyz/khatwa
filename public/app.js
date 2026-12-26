@@ -9,9 +9,11 @@ ERR.no_credit = 'رصيد الذكاء الاصطناعي للموقع خلص. �
 ERR.bad_code = 'رمز الدخول غلط. جرب مرة ثانية.';
 const errText = e => ERR[e?.code] || 'انقطع الاتصال قبل ما نخلص. جرب مرة ثانية.';
 
-function show(v, keep) { A.view = v; if (v !== 'home') A.demo?.pause(); if (v !== 'lesson') A.player?.pause(); for (const x of ['home', 'wait', 'confirm', 'lesson', 'laws', 'lawform']) $(x).hidden = x !== v; if (!keep) scrollTo(0, 0); }
+function show(v, keep) { A.view = v; document.body.dataset.c = v === 'laws' ? A.course : v === 'lawform' ? stock(A.form?.id) : v === 'lesson' ? stock(A.L?.lib) : ''; if (v !== 'home') A.demo?.pause(); if (v !== 'lesson') A.player?.pause(); for (const x of ['home', 'wait', 'confirm', 'lesson', 'laws', 'lawform']) $(x).hidden = x !== v; if (!keep) scrollTo(0, 0); }
+/* لون الغلاف حسب المادة */
+const stock = id => { const l = id && Lib.by[id]; return !l ? '' : l.courses.includes(A.course) ? A.course : l.courses[0]; };
 addEventListener('hashchange', route);
-function route() { const h = location.hash.slice(1); if (h === 'laws') { A.ctl?.abort(); show('laws'); lawsView(); history.replaceState?.(null, '', '#'); } else if (['home', 'new', 'lessons'].includes(h)) { A.ctl?.abort(); show('home'); if (h === 'lessons') $('lessons').scrollIntoView(); if (h === 'new') $('compose').scrollIntoView({ block: 'center' }); history.replaceState?.(null, '', '#'); } }
+function route() { const h = location.hash.slice(1); if (h === 'laws') { A.ctl?.abort(); show('laws'); lawsView(); history.replaceState?.(null, '', '#'); requestAnimationFrame(() => scrollTo(0, 0)); } else if (['home', 'new', 'lessons'].includes(h)) { A.ctl?.abort(); show('home'); if (h === 'lessons') $('lessons').scrollIntoView(); if (h === 'new') $('compose').scrollIntoView({ block: 'center' }); history.replaceState?.(null, '', '#'); } }
 
 /* ---------- الصور ---------- */
 const load = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), i = new Image; i.onload = () => ok(i); i.onerror = () => no(Error('img')); i.src = u; });
@@ -167,7 +169,7 @@ demo(0); io.observe($('demoBoard')); savedView();
 use = async n => { try { return await window.claude?.use?.(n) ?? null; } catch { return null; } };
 boot = use('sample').then(s => { sample = s; samplePending = false; });
 (async () => { const [d, u] = await Promise.all([use('db'), use('user')]); try { uid = u && await u.id(); } catch {} if (d && uid) db = d; try { if (db) A.saved = (await col().get()).docs.map(x => ({ id: x.id, ...x.data() })); else A.saved = LS.get('lessons', []); } catch { A.saved = LS.get('lessons', []); } A.saved.sort((a, b) => b.at - a.at); savedView(); })();
-$('eco').checked = LS.get('eco', false); $('eco').onchange = e => LS.set('eco', e.target.checked); $('nLaws').textContent = Lib.all.length;
+$('eco').checked = LS.get('eco', false); $('eco').onchange = e => LS.set('eco', e.target.checked); shelfView();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: A.view, form: A.form, read: A.read, L: A.L, over: A.over, s: A.player?.s, text: $('qtext').value }));
 const back = d => { if (!d) return; if (d.text) $('qtext').value = d.text; if (d.v === 'lesson' && d.L) openLesson(d.L, d.over, d.s); else if (d.v === 'confirm' && d.read) { A.read = d.read; confirmView(); } else if (d.v === 'lawform' && d.form) lawForm(d.form); else if (d.v === 'laws') { show('laws'); lawsView(); } }; hot?.ready ? hot.ready(back) : back(hot?.data);
 
