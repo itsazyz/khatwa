@@ -42,7 +42,10 @@ export default async function handler(req, res) {
   try {
     let up, last = 502;
     if (direct) {
-      up = await fetch(AN + '/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: tier === 'complex' ? E.AI_MODEL_STRONG || MODEL : MODEL, max_tokens: 32000, stream: true, messages: [{ role: 'user', content: [...images.map(data => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text: prompt }] }] }) });
+      // القراءة والشرح المبسط بجهد تفكير منخفض (أسرع وأرخص)، والحل الكامل بجهد متوسط
+      const body = { model: tier === 'complex' ? E.AI_MODEL_STRONG || MODEL : MODEL, max_tokens: 32000, stream: true, output_config: { effort: tier === 'complex' ? 'medium' : 'low' }, messages: [{ role: 'user', content: [...images.map(data => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text: prompt }] }] };
+      const post = b => fetch(AN + '/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(b) });
+      up = await post(body); if (up.status === 400) { console.error('retry without effort', (await up.text()).slice(0, 300)); delete body.output_config; up = await post(body); }
       if (!up.ok) { console.error('anthropic', up.status, (await up.text()).slice(0, 300)); return res.status([402, 429].includes(up.status) ? up.status : 502).end(); }
     } else {
       const all = strong ? STRONG : LIGHT, models = all.filter(m => !(blocked.get(m) > now)); up = null;
@@ -54,11 +57,11 @@ export default async function handler(req, res) {
       }
       if (!up) return res.status([402, 429].includes(last) ? last : last === 403 ? 402 : 502).end();
     }
-    res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8' }); const send = o => res.write(`data: ${JSON.stringify(o)}\n\n`); let end = '';
+    res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8' }); const send = o => res.write(`data: ${JSON.stringify(o)}\n\n`); let end = '', first = 0, out = 0;
     for await (const e of sse(up.body)) {
       if (e.error || e.type === 'error') { console.error('stream', JSON.stringify(e).slice(0, 300)); end = 'error'; break; }
-      const c = e.choices?.[0], t = direct ? e.delta?.text : c?.delta?.content, f = direct ? e.delta?.stop_reason : c?.finish_reason; if (t) send({ t }); if (f) end = ['max_tokens', 'length'].includes(f) ? 'length' : ['refusal', 'content_filter'].includes(f) ? 'refused' : 'stop';
+      const c = e.choices?.[0], t = direct ? e.delta?.text : c?.delta?.content, f = direct ? e.delta?.stop_reason : c?.finish_reason; if (e.usage?.output_tokens) out = e.usage.output_tokens; if (t) { first ||= Date.now(); send({ t }); } if (f) end = ['max_tokens', 'length'].includes(f) ? 'length' : ['refusal', 'content_filter'].includes(f) ? 'refused' : 'stop';
     }
-    send({ end: end || 'error' }); res.end();
+    console.log('timing', JSON.stringify({ tier: tier || 'read', images: images.length, firstMs: first - now, totalMs: Date.now() - now, out, end })); send({ end: end || 'error' }); res.end();
   } catch (e) { if (!ctl.signal.aborted) console.error('ai', e?.message); if (!res.headersSent) res.status(502); res.end(); }
 }

@@ -54,10 +54,17 @@ async function readIt(only) {
   waiting('نقرأ السؤال', 'نطلّع الأرقام والجداول والمطلوب، وبعدها تراجعها أنت.');
   try {
     const im = imgs(); if (im.length) { const l = await sample.limits().catch(() => null); if (!l?.images) throw { code: 'images_unavailable' }; if (im.length > l.images.maxCount) { throw { code: 'image_rejected' }; } }
-    const r = await ask(PROMPT.read(nQ, nX, A.text, only), im.length ? { images: im } : {});
+    const r = await ask(PROMPT.read(nQ, nX, A.text, only), { ...(im.length ? { images: im } : {}), onText: ({ text }) => readLive(text) });
     if (!r || typeof r !== 'object' || (r.readable === false && !r.question)) { show('home'); $('homeMsg').textContent = r?.problem || 'الصورة مو واضحة. صوّرها من قريب وبإضاءة أحسن.'; return; }
     A.read = clean(r); A.L = null; confirmView();
   } catch (e) { show('home'); if (e?.code !== 'cancelled') $('homeMsg').textContent = errText(e); }
+}
+/* نعرض اللي انقرأ أول بأول بدل شاشة انتظار فاضية */
+function readLive(t) {
+  const un = s => { try { return JSON.parse(`"${s}"`); } catch { return ''; } }, out = [], one = k => un(t.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1] || '');
+  const ti = one('title'), q = one('question'); if (ti) out.push(`الموضوع: ${esc(ti)}`); if (q) out.push(`السؤال: <bdi>${esc(q.length > 110 ? q.slice(0, 110) + '...' : q)}</bdi>`);
+  for (const m of t.matchAll(/"sym"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"name"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"value"\s*:\s*(-?[\d.]+)\s*,/g)) out.push(`${rich(`$${un(m[1])}$`)} ${esc(un(m[2]))}: <bdi>${m[3]}</bdi>`);
+  if (/"required"\s*:/.test(t)) out.push('نحدد المطلوب والطريقة...'); const l = $('wL'); for (let i = 0; i < out.length; i++) { if (!l.children[i]) l.append(document.createElement('li')); if (l.children[i].dataset.h !== out[i]) { l.children[i].dataset.h = out[i]; l.children[i].innerHTML = out[i]; } }
 }
 function clean(r) {
   const used = new Set(['x']), arr = v => Array.isArray(v) ? v : [], id = (s, d) => { let i = String(s || d).replace(/[^A-Za-z0-9_]/g, '').replace(/^\d+/, '') || d; if (Engine.F[i] || ['sum', 'avg', 'mean', 'sumprod', 'pi'].includes(i)) i += '_'; let b = i, k = 2; while (used.has(i)) i = b + k++; used.add(i); return i; };
