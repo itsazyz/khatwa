@@ -98,7 +98,7 @@ const Compile = (() => {
           for (const m of s.marks || []) C.marks.push({ type: m.type, label: m.label || '', x: m.x != null ? ev(m.x) : null, y: m.y != null ? ev(m.y) : null, from: m.from != null ? ev(m.from) : null, to: m.to != null ? ev(m.to) : null, series: m.series || 0 });
           st.chart = C; B.push({ t: 'axes', cap: `نرسم المحاور: الأفقي ${C.x.label || 'x'}، والعمودي ${C.y.label || 'y'}.` });
           C.series.forEach((q, j) => { const g = s.series[j], p = q.pts[0]; B.push({ t: 'series', i: j, cap: (g.how || (q.type === 'curve' ? `نرسم ${q.name || 'المنحنى'} بتعويض قيم x وحدة وحدة.` : `نحط نقاط ${q.name || 'البيانات'} ونوصلها.`)) + (q.type !== 'curve' ? ` أول نقطة: $(${C.cats ? '\\text{1}' : E.ntex(p[0])},\\ ${E.ntex(p[1])})$` : '') }); });
-          C.marks.forEach((m, j) => B.push({ t: 'mark', i: j, cap: s.marks[j].how || m.label }));
+          C.marks.forEach((m, j) => B.push({ t: 'mark', i: j, fly: [...new Set(['x', 'y', 'from', 'to'].flatMap(k => { try { return typeof s.marks[j][k] === 'string' ? srcs(E.parse(s.marks[j][k])).syms.map(z => z.id) : []; } catch { return []; } }))], cap: s.marks[j].how || m.label }));
           if (s.read) B.push({ t: 'hold', cap: s.read });
         } else if (s.kind === 'decision') {
           need('expr', 'yes', 'no'); const n = E.parse(s.expr); lint(n); const v = E.run(n, env); if (typeof v !== 'boolean') throw Error('decision يحتاج مقارنة مثل a > b');
@@ -128,7 +128,7 @@ const Compile = (() => {
     const answers = [];
     if (S.steps) {
       const B = [];
-      for (const a of S.answers || []) { const v = V[a.id]; if (!v) { bad(`answers.${a.id}`, 'الناتج النهائي غير محسوب'); continue; } const bk = num(a.book); const rel = bk == null || over.vars || over.tables ? null : Math.abs(v.v - bk) / Math.max(1e-9, Math.abs(bk)); const m = rel == null ? null : rel <= .005 ? 'ok' : rel <= .03 ? 'near' : 'off'; answers.push({ ...a, v, book: bk, match: m }); B.push({ t: 'box', tex: `${v.tex} ${E.exact(v.v, v.d) ? '=' : '\\approx'} ${E.ntex(v.v, v.d)}`, unit: v.unit, cap: a.label || v.name }); if (m === 'off') warns.push(`BOOK: الناتج ${a.id} = ${E.fmt(v.v)} لا يطابق جواب الكتاب ${bk}`); }
+      for (const a of S.answers || []) { const v = V[a.id]; if (!v) { bad(`answers.${a.id}`, 'الناتج النهائي غير محسوب'); continue; } const bk = num(a.book); const rel = bk == null || over.vars || over.tables ? null : Math.abs(v.v - bk) / Math.max(1e-9, Math.abs(bk)); const m = rel == null ? null : rel <= .005 ? 'ok' : rel <= .03 ? 'near' : 'off'; answers.push({ ...a, v, book: bk, match: m }); B.push({ t: 'box', id: a.id, tex: `${v.tex} ${E.exact(v.v, v.d) ? '=' : '\\approx'} ${E.ntex(v.v, v.d)}`, unit: v.unit, cap: a.label || v.name }); if (m === 'off') warns.push(`BOOK: الناتج ${a.id} = ${E.fmt(v.v)} لا يطابق جواب الكتاب ${bk}`); }
       for (const q of S.finals || []) { try { const v = E.run(E.parse(q.expr), env); B.push({ t: 'verdict', yes: v, text: v ? q.yes : q.no, cap: 'والقرار:' }); } catch (e) { bad('finals', e.message); } }
       if (S.conclusion) B.push({ t: 'text', text: S.conclusion, cap: 'هذي الخلاصة.' });
       if (S.sanity && !((over.vars || over.tables) && /\d/.test(S.sanity.replace(/\[\[[^\]]+\]\]/g, '')))) B.push({ t: 'text', text: S.sanity, cap: 'كيف تتأكد بنفسك إن الجواب منطقي؟' });
