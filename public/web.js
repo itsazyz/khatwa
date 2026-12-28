@@ -1,15 +1,19 @@
 /* خارج Claude: الذكاء الاصطناعي يشتغل فقط إذا كانت /api/ai جاهزة، وبرمز دخول. */
 if (!window.claude) {
   const KEY = 'khatwa.code', err = (code, message) => ({ code, message });
+  /* رمز الدخول: نطلبه في نافذة واضحة قبل القراءة، مو بعدها */
+  let mem = ''; const Code = window.KhatwaCode = {
+    get: () => { try { return localStorage.getItem(KEY) || mem; } catch { return mem; } }, set: v => { mem = v; try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} }, has: () => !!Code.get(), ensure: async () => Code.has() || Code.ask(),
+    ask: msg => new Promise(ok => { const d = document.getElementById('code'), i = document.getElementById('codeI'), e = document.getElementById('codeE'); i.value = ''; e.textContent = msg || ''; d.returnValue = ''; d.querySelector('form').onsubmit = ev => { if (ev.submitter?.value === 'no') return; if (!i.value.trim()) { ev.preventDefault(); e.textContent = 'اكتب الرمز أول.'; i.focus(); } }; d.onclose = () => { if (d.returnValue === 'ok' && i.value.trim()) { Code.set(i.value.trim()); ok(true); } else ok(false); }; d.showModal(); i.focus(); }) };
   const b64 = b => new Promise((ok, no) => { const r = new FileReader; r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
   const small = async b => { const i = await createImageBitmap(b), k = Math.min(1, Math.sqrt(1.2e6 / (i.width * i.height))), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return b64(await new Promise(o => c.toBlob(o, 'image/jpeg', .85))); };
   const sample = async (prompt, o = {}) => {
-    let code = null; try { code = localStorage.getItem(KEY); } catch {} if (!code) { code = window.prompt('اكتب رمز الدخول لاستخدام الذكاء الاصطناعي'); if (!code) throw err('cancelled'); }
+    if (!await Code.ensure()) throw err('cancelled'); const code = Code.get();
     const images = await Promise.all([].concat(o.images || []).map(small)); let res, text = '';
     try {
       res = await fetch('/api/ai', { method: 'POST', signal: o.signal, headers: { 'content-type': 'application/json', 'x-code': encodeURIComponent(code) }, body: JSON.stringify({ prompt, images, tier: o.modelTier }) });
-      if (res.status === 401) { try { localStorage.removeItem(KEY); } catch {} throw err('bad_code'); } if (res.status === 429) throw err('rate_limited'); if (res.status === 402) throw err('no_credit'); if (!res.ok) throw err('upstream_error');
-      try { localStorage.setItem(KEY, code); } catch {}
+      if (res.status === 401) { Code.set(''); throw err('bad_code'); } if (res.status === 429) throw err('rate_limited'); if (res.status === 402) throw err('no_credit'); if (!res.ok) throw err('upstream_error');
+      
       const rd = res.body.getReader(), td = new TextDecoder; let buf = '', done = false;
       for (;;) { const x = await rd.read(); if (x.done) break; buf += td.decode(x.value, { stream: true }); const L = buf.split('\n'); buf = L.pop(); for (const l of L) { if (!l.startsWith('data:')) continue; const e = JSON.parse(l.slice(5)); if (e.end === 'length') throw err('invalid_json'); if (e.end === 'refused') throw err('refused'); if (e.end === 'error') throw err('upstream_error'); if (e.end) done = true; if (e.t) { text += e.t; o.onText?.({ text, delta: e.t }); } } }
       if (!done) throw err('upstream_error'); if (!text.trim()) throw err('empty_completion');

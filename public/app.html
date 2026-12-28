@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>خطوة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="اختر القانون واكتب أرقامك، وشوف الحل خطوة خطوة."><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#192526" media="(prefers-color-scheme:dark)"><link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/plex-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="style.css">
+<script defer src="katex/katex.min.js"></script><script defer src="web.js"></script><script defer src="engine.js"></script><script defer src="compile.js"></script><script defer src="demos.js"></script><script defer src="lib.js"></script><script defer src="lib325.js"></script><script defer src="lib429.js"></script><script defer src="libgen.js"></script><script defer src="prompts.js"></script><script defer src="player.js"></script><script defer src="app.js"></script><script defer src="laws.js"></script><script defer src="home.js"></script>
+</head><body data-v="home">
+<a class="skip" href="#home" id="skip">تخطى إلى المحتوى</a>
+<header class="top"><div class="in"><a href="#home" class="logo"><svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M30 4H18v12H6"/><circle cx="30" cy="4" r="3" fill="currentColor" stroke="none"/><path d="M8 12l-5 4 5 4" fill="currentColor" stroke="none"/></svg>خطوة</a><nav aria-label="الرئيسية"><a href="#home" data-n="home">حل سؤال</a><a href="#laws" data-n="laws">القوانين</a><a href="#lessons" data-n="lessons">دروسي</a></nav></div></header>
+
+<main id="home" class="v"><div class="in start">
+  <section class="do"><h1>وش تبي تحل؟</h1>
+    <div class="seg" id="mode" role="tablist" aria-label="طريقة البداية"><button type="button" role="tab" id="tPhoto" aria-controls="mPhoto" data-m="photo">صورة أو نص السؤال</button><button type="button" role="tab" id="tLaw" aria-controls="mLaw" data-m="law">قانون جاهز</button></div>
+    <div id="mPhoto" role="tabpanel" aria-labelledby="tPhoto"><form id="compose" class="panel">
+      <div class="lock" id="lock"><p><b>قراءة الأسئلة تحتاج رمز دخول.</b> ما عندك رمز؟ اختر «قانون جاهز»، مفتوح للجميع.</p><button type="button" class="q2" id="lockBtn">أدخل الرمز</button></div>
+      <label class="slot" id="slotQ"><input type="file" id="fQ" accept="image/jpeg,image/png,image/webp" multiple><svg class="ico" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>صورة السؤال</b><span>صوّره أو اختره من جهازك</span></span></label>
+      <div id="thumbs"></div>
+      <label class="slot" id="slotX"><input type="file" id="fX" accept="image/jpeg,image/png,image/webp" multiple><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>مثال محلول من كتابك</b><span>اختياري. نحل بنفس طريقته</span></span></label>
+      <label class="fl" for="qtext">نص السؤال، أو ملاحظة على الصورة</label><textarea id="qtext" rows="3" placeholder="مثلاً: حل الفقرة b فقط"></textarea>
+      <p id="homeMsg" class="msg" role="status"></p><button id="readBtn" class="go2">اقرأ السؤال</button>
+    </form></div>
+    <div id="mLaw" role="tabpanel" aria-labelledby="tLaw" hidden><div class="panel"><label class="fl" for="nq">اسم القانون أو موضوعه</label><input id="nq" type="search" autocomplete="off" placeholder="مثلاً: انحدار، MTBF، EOQ"><p class="mut hint" id="nh" role="status"></p><div id="nres" class="pick"></div><a class="q2 wide2" href="#laws">تصفح كل القوانين</a></div></div>
+  </section>
+  <aside id="again"></aside>
+</div></main>
+
+<main id="laws" class="v" hidden><div class="in"><h1>القوانين</h1><input id="lawQ" type="search" autocomplete="off" aria-label="ابحث في القوانين" placeholder="ابحث بالعربي أو الإنجليزي"><div id="lawTabs" class="tabs"></div><p id="lawN" class="mut hint" role="status"></p><div id="lawCats" class="chips"></div><div id="lawList"></div></div></main>
+<main id="lawform" class="v" hidden><div class="in"><div id="lfBody"></div></div></main>
+<main id="lessons" class="v" hidden><div class="in nar"><h1>دروسي</h1><p class="sub">محفوظة على هذا الجهاز فقط.</p><div id="saved"></div></div></main>
+
+<main id="wait" class="v" hidden><div class="in nar"><h1 id="wT"></h1><p id="wP"></p><div class="load"><i></i></div><div class="sheet live" aria-live="polite"><div id="wR"></div><h3 id="wH"></h3><ol id="wL"></ol></div><div class="row"><button id="stopBtn" class="q2">أوقف</button></div></div></main>
+
+<main id="confirm" class="v" hidden><div class="in"><h1>راجع الأرقام قبل الحل</h1><p class="sub">قارنها بكتابك. رقم واحد غلط يغيّر الجواب.</p><div id="cBody"></div></div></main>
+
+<main id="lesson" class="v" hidden><div class="in"><div class="lh"><div><h1 id="lT"></h1><p id="lS"></p></div><button id="saveBtn" class="q2"></button></div><div id="trust"></div><div class="two"><div id="board"></div><div class="under"><div id="after" class="hit" hidden><h2>خلصت الدرس</h2><p>ثبّت الفهم قبل ما تنتقل لغيره.</p><div class="row"><button class="go2" data-p="quiz">اختبر نفسك</button><button class="q2" data-p="nums">غيّر الأرقام</button></div></div></div><details id="stepsBox"><summary><h2>الخطوات</h2><span id="stepsN"></span></summary><ol id="steps"></ol></details></div>
+  <div class="work sheet" id="work"><div class="tabs" id="toolTabs" role="tablist" aria-label="أدوات الدرس"><button role="tab" data-p="ask">ما فهمت خطوة</button><button role="tab" data-p="nums">غيّر الأرقام</button><button role="tab" data-p="quiz">اختبر نفسك</button><button role="tab" data-p="find">شروحات ثانية</button></div><section id="panel" role="tabpanel"></section></div></div></main>
+
+<dialog id="crop" aria-labelledby="cropT"><h2 id="cropT">حدد السؤال فقط</h2><p>اسحب الزوايا لتغيير الإطار، أو اسحب من داخله لنقله.</p><div id="cropBox"><canvas id="cropC"></canvas></div><div class="row"><button id="cropOk" class="go2">اعتمد الصورة</button><button id="cropRot" class="q2">لف الصورة</button><button id="cropAll" class="q2">الصورة كاملة</button></div></dialog>
+<dialog id="code" class="mini" aria-labelledby="codeT"><form method="dialog"><h2 id="codeT">رمز الدخول</h2><p>قراءة الأسئلة والشرح المبسط يستهلكون رصيد، فاستخدامهم بالرمز فقط. نحفظه على هذا الجهاز.</p><label class="fl" for="codeI">الرمز</label><input id="codeI" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="codeE" class="msg" role="alert"></p><div class="row"><button class="go2" value="ok" id="codeOk">احفظ الرمز</button><button class="q2" value="no" formnovalidate>إلغاء</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<footer><div class="in"><span>الأرقام تُحسب آلياً. قارن الطريقة بكتابك قبل الاختبار.</span><a href="./">عن خطوة</a></div></footer>
+<nav class="dock" aria-label="التنقل"><a href="#home" data-n="home"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>حل سؤال</a><a href="#laws" data-n="laws"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M18 5H7l6 7-6 7h11"/></svg>القوانين</a><a href="#lessons" data-n="lessons"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>دروسي</a></nav>
+</body></html>

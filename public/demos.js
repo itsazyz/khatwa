@@ -1,6 +1,6 @@
 /* أمثلة جاهزة تشتغل بدون ذكاء اصطناعي، ومنها يشوف الزائر أسلوب الشرح. */
 const DEMOS = [
-  { id: 'demo-eoq', demo: 1, title: 'كمية الطلب الاقتصادية', topic: 'Inventory · EOQ', sort: 'قانون', read: {
+  { id: 'demo-eoq', demo: 1, title: 'كمية الطلب الاقتصادية', topic: 'Inventory, EOQ', sort: 'قانون', read: {
     question: 'A company sells 1200 units per year. Each order costs $50 to place, and holding one unit in stock costs $3 per year. Find the economic order quantity and the number of orders per year.',
     givens: [{ id: 'D', sym: 'D', name: 'الطلب السنوي', value: 1200, unit: 'وحدة', from: '1200 units per year' }, { id: 'S', sym: 'S', name: 'تكلفة كل طلبية', value: 50, unit: 'دولار', from: '$50' }, { id: 'H', sym: 'H', name: 'تكلفة تخزين الوحدة بالسنة', value: 3, unit: 'دولار', from: '$3 per year' }],
     tables: [], required: ['الكمية اللي نطلبها كل مرة (EOQ)', 'عدد الطلبيات في السنة'], method: 'Economic Order Quantity (EOQ)' },
@@ -9,7 +9,7 @@ const DEMOS = [
       { kind: 'calc', id: 'Q', sym: 'Q^*', title: 'نعوّض ونحسب كمية الطلب', why: 'كل رموز القانون معروفة عندنا، فنعوّض ونحل من الداخل للخارج: البسط، ثم القسمة، ثم الجذر.', expr: 'sqrt(2*D*S/H)', unit: 'وحدة', mean: 'يعني كل مرة نطلب، نطلب [[Q]] وحدة.' },
       { kind: 'calc', id: 'N', sym: 'N', title: 'نحسب عدد الطلبيات', why: 'نحتاج [[D]] وحدة بالسنة، وكل طلبية تجيب [[Q]]. نقسم ونعرف كم مرة نطلب.', expr: 'D/Q', unit: 'طلبيات بالسنة' }],
       answers: [{ id: 'Q', label: 'كمية الطلب الاقتصادية', book: 200 }, { id: 'N', label: 'عدد الطلبيات في السنة', book: 6 }], conclusion: 'نطلب **[[Q]] وحدة** كل مرة، ونكررها **[[N]] مرات** في السنة.', sanity: 'عند الكمية الصحيحة تتساوى التكلفتين: الطلب $6 \\times 50 = 300$ والتخزين $\\frac{200}{2} \\times 3 = 300$.', vary: ['D', 'S', 'H'] } },
-  { id: 'demo-xbar', demo: 1, title: 'خريطة ضبط المتوسط', topic: 'Quality · X̄ chart', sort: 'جدول ورسم', read: {
+  { id: 'demo-xbar', demo: 1, title: 'خريطة ضبط المتوسط', topic: 'Quality, X̄ chart', sort: 'جدول ورسم', read: {
     question: 'Five samples of 4 parts were taken from a machining process and the diameter (mm) was measured. Construct the X-bar control chart with 3-sigma limits and state whether the process is in control.',
     givens: [{ id: 'n', sym: 'n', name: 'حجم العينة', value: 4, unit: 'قطع', from: '4 parts' }],
     tables: [{ id: 'T1', title: 'قياسات القطر بالملّيمتر', cols: ['العينة', 'x₁', 'x₂', 'x₃', 'x₄'], rows: [[1, 50.2, 49.8, 50.1, 49.9], [2, 50.4, 50.0, 50.3, 50.1], [3, 49.7, 49.9, 50.0, 49.6], [4, 50.1, 50.5, 50.2, 50.0], [5, 49.9, 50.1, 50.3, 49.7]] }],
@@ -27,7 +27,7 @@ const DEMOS = [
       { kind: 'decision', title: 'نحكم من فوق', why: 'نقارن أعلى متوسط بالحد الأعلى.', expr: 'hi <= UCL', yes: 'ما فيه عينة تجاوزت الحد الأعلى.', no: 'فيه عينة تجاوزت الحد الأعلى، فالعملية خارج السيطرة.' },
       { kind: 'decision', title: 'نحكم من تحت', why: 'ونقارن أقل متوسط بالحد الأدنى.', expr: 'lo >= LCL', yes: 'ما فيه عينة نزلت عن الحد الأدنى.', no: 'فيه عينة نزلت عن الحد الأدنى، فالعملية خارج السيطرة.' }],
       answers: [{ id: 'UCL', label: 'الحد الأعلى' }, { id: 'Xbb', label: 'خط المنتصف' }, { id: 'LCL', label: 'الحد الأدنى' }], conclusion: 'حدود الخريطة من **[[LCL]]** إلى **[[UCL]]**. إذا كل المتوسطات بينهم، فالعملية تحت السيطرة.', varyTables: [], vary: [] } },
-  { id: 'demo-bep', demo: 1, title: 'نقطة التعادل', topic: 'Engineering economy · Break-even', sort: 'رسم بياني', read: {
+  { id: 'demo-bep', demo: 1, title: 'نقطة التعادل', topic: 'Engineering economy, Break-even', sort: 'رسم بياني', read: {
     question: 'A workshop has fixed costs of 24000 SAR per month. Each unit costs 35 SAR to make and sells for 75 SAR. How many units must be sold to break even? Show it on a graph.',
     givens: [{ id: 'FC', sym: 'FC', name: 'التكاليف الثابتة', value: 24000, unit: 'ريال', from: '24000 SAR per month' }, { id: 'v', sym: 'v', name: 'تكلفة صنع الوحدة', value: 35, unit: 'ريال', from: '35 SAR' }, { id: 'p', sym: 'p', name: 'سعر بيع الوحدة', value: 75, unit: 'ريال', from: '75 SAR' }],
     tables: [], required: ['عدد الوحدات عند التعادل', 'رسم بياني يوضحها'], method: 'Break-even analysis' },

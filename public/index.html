@@ -1,46 +1,34 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>خطوة</title>
-<meta name="description" content="مسائل الهندسة الصناعية محلولة قدامك خطوة خطوة على ورقة الحل: إحصاء هندسي، تخطيط صيانة، جودة، مخزون، واقتصاد هندسي."><meta property="og:title" content="خطوة"><meta property="og:description" content="اختر القانون، اكتب أرقامك، وشوف الحل ينكتب قدامك خطوة خطوة."><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#192526" media="(prefers-color-scheme:dark)"><link rel="icon" href="icon.svg">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطوة: مسائل الهندسة الصناعية محلولة خطوة خطوة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="اختر القانون واكتب أرقام مسألتك، وشوف التعويض والجداول والرسوم تنبني قدامك، وكل رقم تعرف من وين جاء.">
+<meta property="og:title" content="خطوة: مسألتك تنحل قدامك"><meta property="og:description" content="مسائل الهندسة الصناعية خطوة خطوة، وكل رقم تعرف من وين جاء."><meta property="og:type" content="website"><meta property="og:url" content="https://khatwa-snowy.vercel.app/"><meta property="og:image" content="https://khatwa-snowy.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#192526" media="(prefers-color-scheme:dark)"><link rel="icon" href="icon.svg">
+<script>if(/^#(home|new|laws|lessons|lesson|check|law-|demo-)/.test(location.hash)&&location.hash!=='#how')location.replace('app'+location.hash)</script>
 <link rel="preload" href="fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/plex-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css">
-</head><body>
-<header class="top"><div class="in"><a href="#home" class="logo"><svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M30 4H18v12H6"/><circle cx="30" cy="4" r="3" fill="currentColor" stroke="none"/><path d="M8 12l-5 4 5 4" fill="currentColor" stroke="none"/></svg>خطوة</a><nav><a href="#laws">القوانين</a><a href="#lessons">دروسي</a><a href="#new" class="b">سؤال جديد</a></nav></div></header>
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css">
+<script defer src="katex/katex.min.js"></script><script defer src="engine.js"></script><script defer src="compile.js"></script><script defer src="demos.js"></script><script defer src="player.js"></script><script defer src="landing.js"></script>
+</head><body class="lp">
+<a class="skip" href="#main">تخطى إلى المحتوى</a>
+<header class="top"><div class="in"><a href="./" class="logo"><svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M30 4H18v12H6"/><circle cx="30" cy="4" r="3" fill="currentColor" stroke="none"/><path d="M8 12l-5 4 5 4" fill="currentColor" stroke="none"/></svg>خطوة</a><nav aria-label="الرئيسية"><a href="#how" class="wide3">كيف يشتغل</a><a href="app#laws">القوانين</a><a href="app" class="go2">ابدأ الحل</a></nav></div></header>
+<main id="main">
+<section class="in hero"><div class="lead"><h1>مسألتك تنحل قدامك، وكل رقم تعرف من وين جاء</h1><p>خطوة تحل مسائل الهندسة الصناعية خطوة خطوة. تختار القانون، تكتب أرقامك، وتشوف التعويض والجداول والرسوم تنبني أمامك.</p><div class="row"><a class="go2" href="app">ابدأ الحل</a><a class="q2" href="#how">شوف كيف يشتغل</a></div><p class="hint mut">بدون تسجيل دخول.</p></div><div id="heroBoard" class="demo" aria-label="مثال من خطوة: كمية الطلب الاقتصادية"></div></section>
 
-<main id="home" class="v"><div class="in">
-  <div class="hero">
-    <div class="lead"><h1>صوّر السؤال، ونحلّه معك خطوة خطوة</h1><p>ارفع السؤال ومعه المثال المحلول من كتابك. نفهم المطلوب، ونوضح لك كل خطوة وكل رقم من وين جاء.</p></div>
-    <div class="panel start">
-      <div id="noai"><label class="fl" for="nq">وش القانون اللي تبيه؟</label><div class="ask"><input id="nq" type="search" placeholder="ابحث عن قانون مثل MTBF أو EOQ"><button type="button" class="go2" id="ngo">ابحث</button></div><p>أو ابدأ بواحد من هذي</p><div id="npop"></div></div>
-      <form id="compose">
-        <label class="slot" id="slotQ" tabindex="-1"><input type="file" id="fQ" accept="image/jpeg,image/png,image/webp" multiple><svg class="ico" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>صورة السؤال</b><span>اضغط هنا أو اسحب صورة السؤال</span></span></label>
-        <label class="slot" id="slotX"><input type="file" id="fX" accept="image/jpeg,image/png,image/webp" multiple><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>المثال المحلول</b><span>اختياري، لكنه يساعدنا نشرح بنفس طريقة كتابك</span></span></label>
-        <div id="thumbs"></div>
-        <label class="fl" for="qtext">نص السؤال أو ملاحظة</label><textarea id="qtext" rows="3" placeholder="أو اكتب السؤال هنا…"></textarea>
-        <label class="sw" for="eco"><span><b>وضع التوفير</b><small>استخدم نموذج أخف للأسئلة السهلة</small></span><input type="checkbox" role="switch" id="eco"></label>
-        <button id="readBtn" class="go2">اقرأ السؤال</button><p id="homeMsg" class="msg" role="status"></p>
-      </form>
-    </div>
-    <div class="proof"><h2>كذا يكون الشرح</h2><div id="demoTabs" class="tabs"></div><div id="demoBoard"></div><div class="row"><button id="full" class="q2">افتح الدرس كامل</button></div></div>
-  </div>
-  <section class="block"><h2>مكتبة القوانين</h2><div id="shelf"></div></section>
-  <section class="block"><h2 id="lessons">دروسي</h2><div id="saved"></div></section>
-</div></main>
+<section class="how" id="how"><div class="in"><h2>مسألة وحدة، من السؤال إلى الجواب</h2><p class="sub">تابع الأرقام الثلاثة وهي تنزل من نص السؤال لين الناتج.</p>
+<div class="walk" id="walk"><svg class="wt" aria-hidden="true"></svg>
+  <div class="st"><div><h3>تبدأ من سؤالك</h3><p>اكتب أرقامك في القانون المناسب. وإذا معك رمز دخول، صوّر السؤال ونقرأه لك.</p></div><blockquote dir="ltr" lang="en">A company sells <mark data-t="D">1200</mark> units per year. Each order costs <mark data-t="S">$50</mark> to place, and holding one unit in stock costs <mark data-t="H">$3</mark> per year. Find the economic order quantity.</blockquote></div>
+  <div class="st"><div><h3>تراجع الأرقام قبل الحل</h3><p>كل رقم معه رمزه ومعناه. تعدّل أي واحد غلط قبل ما يدخل في الحساب.</p></div><div class="vals"><div data-t="D"><b dir="ltr">D = 1,200</b><small>الطلب السنوي</small></div><div data-t="S"><b dir="ltr">S = 50</b><small>تكلفة كل طلبية</small></div><div data-t="H"><b dir="ltr">H = 3</b><small>تكلفة تخزين الوحدة</small></div></div></div>
+  <div class="st"><div><h3>تشوف كل رقم يدخل مكانه</h3><p>التعويض رمز رمز، ثم كل عملية لحالها. توقف وترجع متى ما تبي.</p></div><div class="eq" id="eq" dir="ltr"></div></div>
+  <div class="st"><div><h3>توصل للجواب وأنت فاهمه</h3><p>اضغط أي رقم في الدرس، ويقول لك من أي خطوة جاء.</p></div><div class="res"><small>كمية الطلب الاقتصادية</small><div id="res" dir="ltr"></div><p>كل طلبية 200 وحدة، يعني 6 طلبيات في السنة.</p></div></div>
+</div></div></section>
 
-<main id="laws" class="v" hidden><div class="in"><a class="back" href="#home"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>الرئيسية</a><h1>مكتبة القوانين</h1><input id="lawQ" type="search" aria-label="ابحث في القوانين" placeholder="ابحث بالعربي أو الإنجليزي"><div id="lawTabs" class="tabs"></div><div id="lawList"></div></div></main>
-<main id="lawform" class="v" hidden><div class="in"><div id="lfBody"></div></div></main>
+<section class="in more"><div><h2>الجداول تتعبّى خانة خانة، والرسوم من أرقامك</h2><p class="sub">هذا درس حقيقي من خطوة. شغّله، أو اضغط أي خانة وشوف كيف انحسبت.</p><div class="tabs" id="dTabs" role="tablist"></div><a class="lk" id="dFull" href="app#demo-1">افتح هذا الدرس كامل</a></div><div id="demoBoard" class="demo"></div></section>
 
-<main id="wait" class="v" hidden><div class="in nar"><h1 id="wT"></h1><p id="wP"></p><div class="load"><i></i></div><div class="sheet live" aria-live="polite"><div id="wR"></div><h3 id="wH"></h3><ol id="wL"></ol></div><div class="row"><button id="stopBtn" class="q2">إيقاف</button></div></div></main>
+<section class="in block"><h2>القوانين الموجودة</h2><form class="ask" id="lq" action="app"><input type="search" name="q" aria-label="ابحث عن قانون" placeholder="ابحث عن قانون، مثل MTBF"><button class="go2">ابحث</button></form><div class="doms"><a class="dom" href="app#laws-325"><b>الإحصاء الهندسي</b><span class="e"><bdi>Engineering Statistics, ISE 325</bdi></span><svg viewBox="0 0 68 34" width="68" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 30C20 30 22 4 34 4S48 30 66 30"/></svg><small><em>36 قانون.</em> فترات الثقة، اختبارات الفرضيات، الانحدار، وتصميم التجارب.</small></a><a class="dom" href="app#laws-429"><b>تخطيط الصيانة</b><span class="e"><bdi>Maintenance Planning, ISE 429</bdi></span><svg viewBox="0 0 68 34" width="68" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4C8 24 14 26 34 26S60 24 64 4"/></svg><small><em>35 قانون.</em> الموثوقية والإتاحة، سياسات الاستبدال، قطع الغيار، والجدولة.</small></a><a class="dom" href="app#laws-gen"><b>قوانين عامة</b><span class="e"><bdi>General Formulas</bdi></span><svg viewBox="0 0 68 34" width="68" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 28L64 6"/></svg><small><em>57 قانون.</em> ضبط الجودة، المخزون، الاقتصاد الهندسي، والطوابير.</small></a></div></section>
 
-<main id="confirm" class="v" hidden><div class="in"><h1>تأكد إني قريت صح</h1><p class="sub">أي رقم غلط هنا يغيّر الحل. راجع الأرقام وعدّل اللي يحتاج.</p><div id="cBody" style="margin-top:16px"></div></div></main>
+<section class="in block"><h2>بعد ما تفهم الحل</h2><dl class="aft"><div><dt>غيّر الأرقام</dt><dd>نفس الخطوات بأرقام سؤال ثاني، والحل ينعاد فوراً.</dd></div><div><dt>اختبر نفسك</dt><dd>نعطيك أرقام جديدة، تحلها بورقتك، ونقول لك من أي خطوة بدأ الغلط.</dd></div><div><dt>احفظ الدرس</dt><dd>ترجع له وقت المراجعة من نفس الجهاز.</dd></div></dl></section>
 
-<main id="lesson" class="v" hidden><div class="in"><a class="back" href="#home"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>الرئيسية</a><div class="lh"><div><h1 id="lT"></h1><p id="lS"></p></div><button id="saveBtn" class="q2">احفظ الدرس</button></div><div id="trust"></div><div class="two"><div id="board"></div><aside><h2>الخطوات</h2><ol id="steps"></ol></aside></div>
-  <div class="work sheet"><div class="tabs" id="toolTabs"><button data-p="ask" class="on">ما فهمت خطوة</button><button data-p="nums">غيّر الأرقام</button><button data-p="quiz">اختبر نفسك</button><button data-p="find">شروحات ثانية</button></div><section id="panel"></section></div></div></main>
-
-<dialog id="crop" aria-labelledby="cropT"><h2 id="cropT">حدد السؤال فقط</h2><p>اسحب الزوايا لتغيير الإطار، أو اسحب من داخله لنقله.</p><div id="cropBox"><canvas id="cropC"></canvas></div><div class="row"><button id="cropOk" class="go2">تم</button><button id="cropRot" class="q2">لف الصورة</button><button id="cropAll" class="q2">الصورة كاملة</button></div></dialog>
-<footer><div class="in" id="foot">الأرقام تُحسب بالكود. اختيار القانون من الذكاء الاصطناعي، فقارن الطريقة بكتابك قبل الاختبار.</div></footer>
-<script src="katex/katex.min.js"></script>
-<script src="web.js"></script><script src="engine.js"></script><script src="compile.js"></script><script src="demos.js"></script><script src="lib.js"></script><script src="lib325.js"></script><script src="lib429.js"></script><script src="libgen.js"></script><script src="prompts.js"></script><script src="player.js"></script><script src="app.js"></script><script src="laws.js"></script><script src="web2.js"></script><script>start();</script>
+<section class="end"><div class="in"><h2>عندك مسألة الآن؟</h2><a class="go2" href="app">ابدأ الحل</a></div></section>
+</main>
+<footer><div class="in"><span>الأرقام تُحسب آلياً. قارن الطريقة بكتابك قبل الاختبار.</span><nav aria-label="روابط"><a href="app">حل سؤال</a><a href="app#laws">القوانين</a><a href="app#lessons">دروسي</a></nav></div></footer>
 </body></html>

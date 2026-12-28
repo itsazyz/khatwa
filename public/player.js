@@ -14,7 +14,7 @@ function rich(s, C) {
 const IC = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>', next: '<path d="M15 5l-7 7 7 7" class="s"/>', prev: '<path d="M9 5l7 7-7 7" class="s"/>', nx: '<path d="M17 5l-7 7 7 7M6 5v14" class="s"/>', pv: '<path d="M7 5l7 7-7 7M18 5v14" class="s"/>', re: '<path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4h4" class="s"/>' };
 const ic = k => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${IC[k]}</svg>`;
 
-const LI = { warn: '<path d="M12 4l9 16H3zM12 10v4M12 17v.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>' };
+const LI = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', warn: '<path d="M12 4l9 16H3zM12 10v4M12 17v.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>' };
 const ico = (k, n = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true">${LI[k]}</svg>`;
 
 function chartSVG(c, W, H) {
@@ -60,7 +60,7 @@ function drawSVG(sh, C) {
 class Player {
   constructor(root, C, o = {}) {
     this.r = root; this.C = C; this.o = o; this.s = -1; this.b = -1; this.speed = o.speed || 1; this.on = false;
-    root.innerHTML = `<div class="board" tabindex="0" role="region" aria-label="شرح الحل"><svg class="tr" aria-hidden="true"></svg><div class="grid"><header><div><h2></h2><span class="ok"></span></div><p class="why"></p></header><div class="kw"><b>المعطيات</b><div class="known"></div></div><div class="stage"><div class="ink"></div></div><div class="tip" hidden></div><div class="cap" aria-live="polite"></div><div class="ctl"><button data-a="ps" aria-label="الخطوة السابقة">${ic('pv')}<span>السابق</span></button><button data-a="pb" aria-label="اللقطة السابقة">${ic('prev')}</button><button data-a="pl" class="go" aria-label="تشغيل"></button><button data-a="nb" aria-label="اللقطة التالية">${ic('next')}</button><button data-a="ns" aria-label="الخطوة التالية"><span>التالي</span>${ic('nx')}</button><button data-a="re" aria-label="أعد الخطوة">${ic('re')}</button><button data-a="sp" aria-label="السرعة" class="sp"></button></div><div class="pg"><span class="no"></span><div class="bar"></div></div></div></div>`;
+    root.innerHTML = `<div class="board" tabindex="0" role="region" aria-label="شرح الحل"><svg class="tr" aria-hidden="true"></svg><div class="grid"><header><div><h2></h2><span class="ok"></span></div><p class="why"></p></header><div class="kw"><b>الأرقام</b><div class="known"></div></div><div class="stage"><div class="ink"></div></div><div class="tip" hidden></div><div class="cap" aria-live="polite"></div><div class="ctl"><button data-a="sp" aria-label="السرعة" class="sp"></button><button data-a="pb" class="big2">${ic('prev')}<span>السابق</span></button><button data-a="pl" class="go"></button><button data-a="nb" class="big2"><span>التالي</span>${ic('next')}</button><button data-a="re" aria-label="أعد الخطوة من أولها">${ic('re')}</button></div><div class="pg"><button data-a="ps" aria-label="الخطوة السابقة">${ic('pv')}</button><span class="no"></span><div class="bar"></div><button data-a="ns" aria-label="الخطوة التالية">${ic('nx')}</button></div></div></div>`;
     const q = x => root.querySelector(x); this.e = { b: q('.board'), no: q('.no'), h: q('h2'), ok: q('.ok'), why: q('.why'), kn: q('.known'), tip: q('.tip'), st: q('.stage'), ink: q('.ink'), tr: q('.tr'), cap: q('.cap'), bar: q('.bar'), pl: q('.go'), sp: q('.sp') };
     this.e.bar.innerHTML = C.steps.map((s, i) => `<button data-s="${i}" aria-label="خطوة ${i + 1}: ${esc(s.title)}"><i><u></u></i></button>`).join('');
     root.onclick = ev => { if (ev.target.closest('.cl')) { this.e.tip.hidden = true; this.links = []; return this.trace(); } const a = ev.target.closest('[data-a]')?.dataset.a, s = ev.target.closest('[data-s]'), v = ev.target.closest('[data-v]'), g = ev.target.closest('[data-goto]'), td = ev.target.closest('td[data-k]'); if (a) this[a](); else if (s) { this.pause(); this.go(+s.dataset.s, 0); } else if (g) { this.pause(); this.go(+g.dataset.goto, 0); } else if (v) this.src(v.dataset.v); else if (td) this.cellTip(td); };
@@ -69,7 +69,7 @@ class Player {
   }
   destroy() { clearTimeout(this.t); this.clear(); this.ro.disconnect(); this.gen = -1; this.r.innerHTML = ''; this.r.onclick = null; }
   get st() { return this.C.steps[this.s]; }
-  sync() { this.e.pl.innerHTML = ic(this.on ? 'pause' : 'play') + `<span>${this.on ? 'إيقاف مؤقت' : 'تشغيل'}</span>`; this.e.pl.setAttribute('aria-label', this.on ? 'إيقاف مؤقت' : 'تشغيل'); this.e.sp.textContent = '×' + this.speed; }
+  sync() { const l = this.C.steps.length - 1, end = this.s === l && this.b === this.C.steps[l].beats.length - 1; for (const [a, off] of [['pb', this.s <= 0 && this.b <= 0], ['ps', this.s <= 0 && this.b <= 0], ['nb', end], ['ns', this.s === l]]) this.r.querySelector(`[data-a=${a}]`).toggleAttribute('disabled', off); this.e.pl.innerHTML = ic(this.on ? 'pause' : 'play') + `<span>${this.on ? 'إيقاف مؤقت' : end ? 'من البداية' : 'تشغيل'}</span>`; this.e.pl.setAttribute('aria-label', this.on ? 'إيقاف مؤقت' : end ? 'شغّل من البداية' : 'تشغيل'); this.e.sp.textContent = '×' + this.speed; }
   pl() { if (this.on) return this.pause(); if (this.s === this.C.steps.length - 1 && this.b === this.st.beats.length - 1) this.go(0, 0); this.play(); }
   play() { this.on = true; this.sync(); this.wait(); }
   pause() { this.on = false; clearTimeout(this.t); this.sync(); }
@@ -81,13 +81,13 @@ class Player {
   go(s, b) {
     const seq = s === this.s && b === this.b + 1, fresh = s !== this.s || !seq; this.s = s; const S = this.st, e = this.e; this.gen = (this.gen || 0) + 1; e.tip.hidden = true; this.clear();
     if (fresh) {
-      e.no.textContent = `${s + 1} من ${this.C.steps.length}`; e.h.textContent = `الخطوة ${s + 1}: ${S.title}`; e.why.innerHTML = S.why ? `<b>ليش نسوي هالخطوة؟</b> ${rich(S.why, this.C)}` : ''; e.why.hidden = !S.why;
-      e.ok.textContent = S.ok === true && S.kind !== 'given' ? 'محسوبة بالكود' : S.ok === false ? 'فيها خطأ' : ''; e.ok.className = 'ok' + (S.ok === false ? ' bad' : '');
-      e.ink.innerHTML = ''; e.st.scrollTop = 0; this.log = {}; this.known(s, b); for (let i = 0; i < b; i++) this.draw(S.beats[i], false);
+      e.no.textContent = `الخطوة ${s + 1} من ${this.C.steps.length}`; e.h.textContent = S.title; e.why.innerHTML = S.why ? `<b>ليش؟</b> ${rich(S.why, this.C)}` : ''; e.why.hidden = !S.why;
+      e.ok.textContent = S.ok === false ? 'ما تأكدنا من هذي الخطوة' : ''; e.ok.className = 'ok' + (S.ok === false ? ' bad' : '');
+      e.ink.innerHTML = ''; e.st.scrollTop = 0; if (!this.calm && this.b >= 0) e.ink.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,0,0,1)' }); this.log = {}; this.known(s, b); for (let i = 0; i < b; i++) this.draw(S.beats[i], false);
     }
     this.b = b; this.known(s, b); this.draw(S.beats[b], true); e.cap.innerHTML = rich(S.beats[b].cap, this.C) + this.from(S.beats[b]); e.cap.scrollTop = 0;
     e.bar.querySelectorAll('button').forEach((x, i) => { x.className = i === s ? 'cur' : i < s ? 'past' : ''; x.querySelector('u').style.transform = `scaleX(${i < s ? 1 : i === s ? (b + 1) / S.beats.length : 0})`; });
-    this.trace(); this.o.onStep?.(s, b); if (this.on) this.wait();
+    this.trace(); this.sync(); this.o.onStep?.(s, b); if (this.on) this.wait();
   }
   known(s, b) {
     const ids = []; this.C.steps.slice(0, s + 1).forEach((S, i) => S.beats.forEach((x, j) => { if (x.add && (i < s || j <= b) && !ids.includes(x.add)) ids.push(x.add); }));
