@@ -3,11 +3,11 @@ const cnt = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : `${n} ${
 const Code = window.KhatwaCode || { has: () => true, ensure: async () => true, ask: async () => true };
 A.ai = false;
 function mode(m, keep) {
-  if (!A.ai) m = 'law'; A.mode = m; $('mode').hidden = !A.ai; for (const b of $('mode').children) { const on = b.dataset.m === m; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
-  $('mPhoto').hidden = m !== 'photo'; $('mLaw').hidden = m !== 'law'; $('lock').hidden = Code.has(); if (keep) LS.set('mode', m);
+  if (!A.ai && m === 'photo') m = 'law'; A.mode = m; $('tPhoto').hidden = !A.ai; for (const b of $('mode').children) { const on = b.dataset.m === m; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  $('mPhoto').hidden = m !== 'photo'; $('mLaw').hidden = m !== 'law'; $('mEq').hidden = m !== 'eq'; $('lock').hidden = Code.has(); if (keep) LS.set('mode', m);
 }
 $('mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) mode(b.dataset.m, true); };
-$('mode').onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { mode(A.mode === 'law' ? 'photo' : 'law', true); $('mode').querySelector('[aria-selected=true]').focus(); } };
+$('mode').onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { const o = ['photo', 'law', 'eq'].filter(m => A.ai || m !== 'photo'), i = o.indexOf(A.mode) + (e.key === 'ArrowLeft' ? 1 : -1); mode(o[(i + o.length) % o.length], true); $('mode').querySelector('[aria-selected=true]').focus(); } };
 $('lockBtn').onclick = async () => { if (await Code.ask()) { mode('photo', true); toast('انحفظ الرمز. ارفع سؤالك.'); } };
 
 /* البحث يعطي نتايج مباشرة بدون انتقال لصفحة ثانية */

@@ -10,4 +10,6 @@
 
 - **الافتراضي:** Vercel AI Gateway بدون مفتاح. يتفعّل تلقائياً بعد توثيق الحساب في صفحة AI Gateway.
 - **بديل:** أضف `ANTHROPIC_API_KEY` ويستخدم Claude مباشرة.
-- لتغيير النماذج: `AI_MODELS_STRONG` و`AI_MODELS_LIGHT` (أسماء مفصولة بفواصل، تنجرب بالترتيب).
+- القراءة والشرح المبسط على `AI_MODEL_CHEAP` (الافتراضي `claude-haiku-5-5`)، والحل على `AI_MODEL`.
+- المعادلات والأنظمة وLP/IP والقوانين تنحل في المتصفح بدون أي طلب: `solve.js` و`match.js` و`lib*.js`.
+- لتغيير نماذج البوابة: `AI_MODELS_STRONG` و`AI_MODELS_LIGHT` (أسماء مفصولة بفواصل، تنجرب بالترتيب).

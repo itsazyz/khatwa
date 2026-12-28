@@ -18,8 +18,10 @@ Reply with only this JSON:
 "example":{"vars":{"given id":0},"tables":{"T1":[["same shape as the question table"]]},"answers":[{"name":"what it is","value":0}]},
 "figure":"if the question depends on a drawing or graph: describe in Arabic what it shows with every readable number, else empty",
 "book_answer":"final answer printed for the QUESTION itself if visible, else empty",
+"calc":"",
 "lib":null}
 Rules: value is a plain number (convert 5% to 0.05 and say so in name; 1,200 to 1200). Set "sure":false on any number that is blurry, ambiguous (1/7, 3/8, 5/6, a decimal point) or read from a graph. Include every number needed, also those hidden in words ("a dozen", "twice as many"). Number tables T1, T2. Table cells are numbers where the page shows numbers; empty cells are "". example is null unless an example photo has the same givens with other numbers.
+"calc": a free calculator solves plain equations, systems of LINEAR equations, and LP/IP models. ONLY if the question itself already prints the equation(s) or the mathematical model (not a word problem) and asks to solve it, write it here with all numbers inside, one equation or constraint per line, using * / ^ sqrt() exp() ln(), e.g. "Max 7x1+6x2\\n2x1+3x2<=12\\n6x1+5x2<=30\\nx1,x2 integer" or "x^2-5x+6=0". For 0-1 variables add the line "x1,x2 binary". Else "".
 "lib": a free solver library exists. Each line is id|law|given ids (id=symbol)|table columns|options. If ONE law answers EVERYTHING required, by the method the question or example asks for, and all its givens are stated in the question, set "lib" to {"id":"","vals":{"given id":number},"opts":{"name":"choice"},"tables":[{"cols":[...],"rows":[[...]]}]}. Keep the listed column order; the first column is a label unless it is itself data. al is the significance level (95% confidence = 0.05). Percentages are fractions. Do not compute or guess a value: if one is missing, or the question needs more than the law gives, keep null.
 LIBRARY:
 ${Lib.index()}`,
