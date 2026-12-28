@@ -24,7 +24,7 @@ const Lib = (() => {
     const gs = l.givens.map(q => { const v = Compile.num(q.id in vals ? vals[q.id] : q.value); if (v == null) throw Error(`اكتب قيمة ${q.name}`); return { ...q, value: v }; });
     const al = gs.find(q => q.id === 'al'); if (al && !(al.value > 0 && al.value < .5)) throw Error('α لازم تكون بين 0 و0.5. ثقة 95% تعني 0.05');
     const tb = l.tables.map((q, k) => {
-      const s = tables?.[k] || q; if (!s.rows.length) throw Error('الجدول فاضي');
+      let s = tables?.[k] || q; if (q.free) s = { ...s, rows: s.rows.filter(w => w.some(x => String(x ?? '').trim() !== '')) }; if (!s.rows.length) throw Error('الجدول فاضي');
       return { id: 'T' + (k + 1), title: q.title, cols: [...s.cols], rows: s.rows.map((w, i) => s.cols.map((_, j) => { const n = Compile.num(w[j]); if (n == null && !(q.text || [0]).includes(j)) throw Error(`كمّل الجدول: صف ${i + 1}، عمود ${s.cols[j]}`); return n ?? String(w[j] ?? ''); })) };
     });
     const T = tb[0], X = { v: Object.fromEntries(gs.map(q => [q.id, q.value])), o, T, n: T?.rows.length, m: T?.cols.length, R: k => `T1.${k}1:${k}${T.rows.length}` };

@@ -32,7 +32,7 @@ ${hasImg ? 'The same photos are attached for context: question first, then the s
 ${note ? `STUDENT NOTE, follow it: """${note}"""` : ''}
 
 If method_notes or an example is present, use exactly the book's method, symbols, column layout and order. Otherwise use the standard textbook method for this course.
-
+${OR2.notes(read)}
 Language: simple, warm Saudi-leaning Arabic like a friend explaining at a whiteboard; short sentences; keep key technical terms in English in parentheses the first time. No filler, no praise.
 Text markup: $...$ for inline math, **bold**, and [[id]] or [[T1.C3]] to print a computed value. Every computed number in text MUST be a [[ ]] placeholder. Never use $ for money.
 

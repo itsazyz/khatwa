@@ -1,5 +1,5 @@
 /* صفحة القوانين ونموذج تعبئة الأرقام. كله يشتغل بدون ذكاء اصطناعي. */
-const COURSES = [['325', 'الإحصاء الهندسي', 'ISE 325'], ['429', 'تخطيط الصيانة', 'ISE 429'], ['gen', 'قوانين عامة', 'General']];
+const COURSES = [['325', 'الإحصاء الهندسي', 'ISE 325'], ['429', 'تخطيط الصيانة', 'ISE 429'], ['421', 'بحوث العمليات 2', 'ISE 421'], ['gen', 'قوانين عامة', 'General']];
 const norm = s => String(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064b-\u0652]/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/\bال/g, '').replace(/(^|\s)ال/g, '$1');
 A.course = LS.get('course', '325'); A.form = null;
 
@@ -9,7 +9,7 @@ function lawsView() {
   $('lawTabs').hidden = !!q; $('lawTabs').innerHTML = COURSES.map(([k, n, c]) => `<button data-k="${k}" aria-pressed="${k === A.course}" class="${k === A.course ? 'on' : ''}">${n}<small dir="ltr">${c}</small></button>`).join('');
   $('lawN').hidden = !q; $('lawN').textContent = !q ? '' : list.length ? `${cnt(list.length, 'نتيجة وحدة', 'نتيجتين', 'نتايج', 'نتيجة')} في كل الأقسام` : 'ما لقينا قانون بهذا الاسم. جرّب كلمة ثانية، أو الاسم بالإنجليزي.';
   const cats = [...new Set(list.map(l => l.cat))]; $('lawCats').hidden = !!q; $('lawCats').innerHTML = cats.map((k, i) => `<button data-c="${i}">${esc(k)}</button>`).join('');
-  $('lawList').innerHTML = cats.map((k, i) => `<section class="cat" id="cat${i}"><h2>${esc(k)}</h2>${list.filter(l => l.cat === k).map(l => `<button class="law" data-law="${l.id}"><b>${esc(l.title)}</b><span class="e" dir="ltr">${esc(l.en)}</span><small>${rich(l.when)}</small><span class="f">${K(l.latex)}</span></button>`).join('')}</section>`).join(''); fitLaws();
+  $('lawList').innerHTML = cats.map((k, i) => `<section class="cat" id="cat${i}"><h2>${esc(k)}</h2>${list.filter(l => l.cat === k).map(l => `<button class="law" data-law="${l.id}"><b>${esc(l.title)}</b><span class="e" dir="ltr">${esc(l.en)}</span><small>${rich(l.when)}</small><span class="f">${K(l.latex)}</span></button>`).join('')}</section>`).join(''); fitLaws(); document.fonts?.ready.then(fitLaws);
 }
 $('lawCats').onclick = e => { const c = e.target.dataset.c; if (c) $('cat' + c).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 const fitLaws = () => document.querySelectorAll('.law .f,.lx').forEach(f => { f.style.fontSize = ''; const lx = f.matches('.lx'), r = lx ? (f.clientWidth - 32) / (f.scrollWidth - 16) : f.clientWidth / f.scrollWidth; if (f.scrollWidth > f.clientWidth) f.style.fontSize = Math.max(.5, r * .97) * parseFloat(getComputedStyle(f).fontSize) + 'px'; });
@@ -20,7 +20,7 @@ $('lawList').onclick = e => { const b = e.target.closest('[data-law]'); if (b) l
 
 /* s: {id, vals, opts, tables, question, from} — from = 'photo' إذا جت القيم من صورة */
 function lawForm(s, keep) {
-  const l = Lib.by[s.id]; if (!l) return; A.form = s; const ex = s.blank && l.givens.every(g => g.id === 'al' || s.vals[g.id] === ''); const fresh = !s.vals && !s.tables; s.vals ||= {}; s.opts ||= {}; if (fresh) { s.blank = true; for (const g of l.givens) if (g.id !== 'al') s.vals[g.id] = ''; s.tables = l.tables.map(q => ({ cols: [...q.cols], rows: q.rows.map(r => r.map((c, j) => j ? '' : c)) })); }
+  const l = Lib.by[s.id]; if (!l) return; A.form = s; const ex = s.blank && l.givens.every(g => g.id === 'al' || s.vals[g.id] === ''); const fresh = !s.vals && !s.tables; s.vals ||= {}; s.opts ||= {}; if (fresh) { s.blank = true; for (const g of l.givens) if (g.id !== 'al') s.vals[g.id] = ''; s.tables = l.tables.map(q => ({ cols: [...q.cols], rows: q.rows.map(r => r.map((c, j) => j || q.free ? '' : c)) })); }
   s.tables = l.tables.map((q, k) => { const x = s.tables?.[k]; return x && Array.isArray(x.rows) && x.rows.length && Array.isArray(x.cols) && (q.addCol || x.cols.length === q.cols.length) ? { cols: x.cols.map(String), rows: x.rows.map(r => x.cols.map((_, j) => r?.[j] ?? '')) } : s.from === 'photo' ? { cols: [...q.cols], rows: q.rows.map(r => r.map(() => '')) } : { cols: [...q.cols], rows: q.rows.map(r => [...r]) }; });
   const val = g => g.id in s.vals ? s.vals[g.id] : s.from === 'photo' && g.id !== 'al' ? '' : g.value;
   show('lawform', keep);
@@ -42,7 +42,7 @@ $('lfBody').onclick = e => {
     try { const l = Lib.by[s.id], vals = { ...s.vals }; if (s.from === 'photo') for (const g of l.givens) if (!(g.id in vals) && g.id !== 'al') vals[g.id] = ''; const L = Lib.make(s.id, vals, s.opts, s.blank ? s.tables.map(t => { const rows = t.rows.filter(w => w.some((c, j) => j && String(c).trim() !== '')); return rows.length ? { ...t, rows } : t; }) : s.tables, s.question), C = Compile.compile(L); if (C.errs.length) throw Error(C.errs[0].replace(/^[^:]*: /, '')); L.calls = s.from === 'photo' ? 1 : 0; openLesson(L); }
     catch (x) { $('lfMsg').textContent = x.message; cellErr(); fieldErr() || $('lfMsg').scrollIntoView({ block: 'center' }); } return;
   }
-  if (b.dataset.x) { const [k, a] = b.dataset.x.split('.'), t = s.tables[k], q = Lib.by[s.id].tables[k]; if (a === 'r+') t.rows.push(t.cols.map((_, j) => j === 0 && t.rows.length && Compile.num(t.rows.at(-1)[0]) != null ? Compile.num(t.rows.at(-1)[0]) + 1 : '')); else if (a === 'r-') { if (t.rows.length > 1) t.rows.pop(); } else if (a === 'c+') { t.cols.push(q.addCol.length > 1 ? `${q.addCol} ${t.cols.length}` : q.addCol + t.cols.length); t.rows.forEach(r => r.push('')); } else if (a === 'c-') { if (t.cols.length > 2) { t.cols.pop(); t.rows.forEach(r => r.pop()); } } else t.rows = t.rows.map(r => r.map((c, j) => j ? '' : c)); lawForm(s, true); }
+  if (b.dataset.x) { const [k, a] = b.dataset.x.split('.'), t = s.tables[k], q = Lib.by[s.id].tables[k]; if (a === 'r+') t.rows.push(t.cols.map((_, j) => j === 0 && !q.free && t.rows.length && Compile.num(t.rows.at(-1)[0]) != null ? Compile.num(t.rows.at(-1)[0]) + 1 : '')); else if (a === 'r-') { if (t.rows.length > 1) t.rows.pop(); } else if (a === 'c+') { t.cols.push(q.addCol.length > 1 ? `${q.addCol} ${t.cols.length}` : q.addCol + t.cols.length); t.rows.forEach(r => r.push('')); } else if (a === 'c-') { if (t.cols.length > 2) { t.cols.pop(); t.rows.forEach(r => r.pop()); } } else t.rows = t.rows.map(r => r.map((c, j) => j || q.free ? '' : c)); lawForm(s, true); }
 };
 /* الخانات الناقصة في الجدول تتلوّن، إلا الصف الفاضي كله */
 function cellErr() { const l = Lib.by[A.form.id]; $('lfBody').querySelectorAll('.ed').forEach((t, k) => t.querySelectorAll('tr').forEach((tr, i) => { if (!i) return; const c = [...tr.querySelectorAll('input')], any = c.some((x, j) => j && x.value.trim()); c.forEach((x, j) => { if (!(l.tables[k].text || [0]).includes(j) && (any || i === 1) && Compile.num(x.value) == null) x.classList.add('miss'); }); })); }
